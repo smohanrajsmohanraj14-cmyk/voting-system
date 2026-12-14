@@ -3,45 +3,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ChainVote - secure, transparent blockchain-based voting.">
+    <meta name="theme-color" content="#1f6f78">
     <title>{% block title %}ChainVote{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <nav class="navbar">
-        <a class="brand" href="{{ url_for('index') }}">ChainVote</a>
-        <div class="nav-links">
-            {% block nav_links %}
-            {% if session.get('voter_id') %}
-                {% set user = get_voter(session['voter_id']) %}
-                {% if user and user.get('is_admin') %}
-                    <a href="{{ url_for('results') }}">Results</a>
-                    <a href="{{ url_for('verify_vote') }}">Verify</a>
-                    <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+        <nav class="navbar" aria-label="Primary">
+            <a class="brand" href="{{ url_for('index') }}" aria-label="ChainVote home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M7 7.5L12 4L17 7.5V12.5L12 16L7 12.5V7.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        <path d="M9.2 10.1L11.2 12.1L15 8.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 16V20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M8 20H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <span class="brand-name">Chain<span class="brand-accent">Vote</span></span>
+            </a>
+
+            <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <div class="nav-links" id="nav-links">
+                {% block nav_links %}
+                {% if session.get('voter_id') %}
+                    {% set user = get_voter(session['voter_id']) %}
+                    <a class="nav-link" href="{{ url_for('verify_vote') }}">Verify Vote</a>
+                    {% if user and user.get('is_admin') %}
+                        <a class="nav-link" href="{{ url_for('results') }}">Results</a>
+                        <a class="nav-link" href="{{ url_for('explorer') }}">Explorer</a>
+                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Admin</a>
+                    {% else %}
+                        <a class="nav-link" href="{{ url_for('vote') }}">Ballot</a>
+                        <a class="nav-link" href="{{ url_for('receipt') }}">My Receipt</a>
+                    {% endif %}
+                    <div class="nav-divider" aria-hidden="true"></div>
+                    <span class="nav-user" title="Signed in">
+                        <span class="nav-user-dot" aria-hidden="true"></span>
+                        {{ session.get('voter_id') }}
+                    </span>
+                    <a class="btn btn-sm btn-ghost" href="{{ url_for('logout') }}">Log out</a>
+                {% else %}
+                    <a class="nav-link" href="{{ url_for('verify_vote') }}">Verify a vote</a>
+                    <a class="btn btn-sm btn-ghost" href="{{ url_for('login') }}">Log in</a>
+                    {% if registration_open %}
+                        <a class="btn btn-sm btn-primary" href="{{ url_for('register') }}">Create account</a>
+                    {% endif %}
                 {% endif %}
-                <a href="{{ url_for('logout') }}">Logout</a>
-            {% else %}
-                <a href="{{ url_for('login') }}">Login</a>
-                {% if registration_open %}
-                    <a href="{{ url_for('register') }}">Register</a>
+                {% endblock %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="page-main" id="main-content">
+        <div class="container{% block container_class %}{% endblock %}">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <ul class="flashes" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <li class="flash {{ category }}">
+                            <span class="flash-icon" aria-hidden="true"></span>
+                            <span class="flash-text">{{ message }}</span>
+                        </li>
+                    {% endfor %}
+                    </ul>
                 {% endif %}
-            {% endif %}
-            {% endblock %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
         </div>
-    </nav>
-
-    <main class="container{% block container_class %}{% endblock %}">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <ul class="flashes">
-                {% for category, message in messages %}
-                    <li class="flash {{ category }}">{{ message }}</li>
-                {% endfor %}
-                </ul>
-            {% endif %}
-        {% endwith %}
-
-        {% block content %}{% endblock %}
     </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <span class="footer-logo">ChainVote</span>
+                <p>Transparent voting, recorded on a tamper-evident ledger.</p>
+            </div>
+            <div class="footer-meta">
+                <p class="footer-note">
+                    <span class="footer-dot" aria-hidden="true"></span>
+                    Votes are sealed to the blockchain and cannot be altered.
+                </p>
+                <p class="footer-copy">&copy; 2026 ChainVote. Built for trust.</p>
+            </div>
+        </div>
+    </footer>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block scripts %}{% endblock %}

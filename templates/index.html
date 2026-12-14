@@ -1,68 +1,159 @@
-{% extends "base.html" %}
-{% block title %}Blockchain Voting System{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}ChainVote — Secure Blockchain Voting{% endblock %}
 {% block content %}
-    <section class="hero">
-        <h1>Secure, Transparent, Immutable Voting</h1>
-        <p>Every vote is recorded as a transaction on a tamper-evident blockchain.</p>
-        {% if election %}
-            <div class="election-banner">
-                <strong>{{ election.title }}</strong>
-                {% if election.description %}
-                    <p>{{ election.description }}</p>
-                {% endif %}
-                {% if not election_active %}
-                    <span class="badge badge-warning">Voting Inactive</span>
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <p class="hero-eyebrow">Secure digital voting</p>
+            <h1 id="hero-title">A vote you can trust.<br>A record you can verify.</h1>
+            <p class="hero-lead">
+                ChainVote records every ballot on a tamper-evident blockchain ledger. 
+                Cast your vote with confidence, then verify it anytime using your private receipt code.
+            </p>
+            <div class="hero-actions">
+                {% if logged_in %}
+                    <a class="btn btn-primary" href="{{ url_for('vote') }}">Go to ballot</a>
+                    <a class="btn" href="{{ url_for('receipt') }}">View my receipt</a>
                 {% else %}
-                    <span class="badge badge-success">Voting Active</span>
+                    <a class="btn btn-primary" href="{{ url_for('login') }}">Log in to vote</a>
+                    {% if registration_open %}
+                        <a class="btn" href="{{ url_for('register') }}">Create an account</a>
+                    {% else %}
+                        <a class="btn" href="{{ url_for('verify_vote') }}">Verify a vote</a>
+                    {% endif %}
                 {% endif %}
+            </div>
+            <div class="hero-trust" aria-label="Trust highlights">
+                <span class="trust-item">
+                    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Tamper-evident ledger
+                </span>
+                <span class="trust-item">
+                    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    One verified vote per voter
+                </span>
+                <span class="trust-item">
+                    <svg class="trust-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M16.2 16.2L20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    Receipt-based verification
+                </span>
+            </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Election status">
+            <div class="hero-panel-header">
+                <p class="hero-panel-title">Current election</p>
+                {% if election_active %}
+                    <span class="badge badge-success"><span class="badge-dot" aria-hidden="true"></span>Voting open</span>
+                {% else %}
+                    <span class="badge badge-warning"><span class="badge-dot" aria-hidden="true"></span>Voting closed</span>
+                {% endif %}
+            </div>
+
+            {% if election %}
+                <h2 class="election-card-title">{{ election.title }}</h2>
+                <p class="election-card-desc">{{ election.description or "Cast your ballot securely. Your vote is recorded on the blockchain once submitted." }}</p>
+                <div class="election-meta">
+                    <div class="election-meta-row">
+                        <span>Voting method</span>
+                        <strong>
+                            {% if election.voting_type == 'ranked' %}Ranked choice
+                            {% elif election.voting_type == 'weighted' %}Weighted
+                            {% else %}Single choice{% endif %}
+                        </strong>
+                    </div>
+                    <div class="election-meta-row">
+                        <span>Starts</span>
+                        <strong>{{ election.start_time.strftime('%b %d, %Y %H:%M') if election.start_time else 'When opened' }}</strong>
+                    </div>
+                    <div class="election-meta-row">
+                        <span>Ends</span>
+                        <strong>{{ election.end_time.strftime('%b %d, %Y %H:%M') if election.end_time else 'Until closed' }}</strong>
+                    </div>
+                </div>
+            {% else %}
+                <h2 class="election-card-title">Election</h2>
+                <p class="election-card-desc">No election has been configured yet. Please check back later or contact an administrator.</p>
+            {% endif %}
+        </aside>
+    </section>
+
+    <section class="stats" aria-label="Election statistics">
+        <div class="stat-card">
+            <span class="stat-label">Votes recorded</span>
+            <span class="stat-value is-primary" id="stat-votes">{{ total_votes }}</span>
+            <span class="stat-detail">Stored on the ledger</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Blocks mined</span>
+            <span class="stat-value" id="stat-blocks">{{ block_count }}</span>
+            <span class="stat-detail">Blockchain length</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Chain integrity</span>
+            <span class="stat-value {{ 'is-success' if chain_valid else 'is-warning' }}">{{ 'Valid' if chain_valid else 'Check needed' }}</span>
+            <span class="stat-detail">{{ 'No tampering detected' if chain_valid else 'Verification failed' }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Candidates</span>
+            <span class="stat-value">{{ candidates|length }}</span>
+            <span class="stat-detail">On this ballot</span>
+        </div>
+    </section>
+
+    <section class="candidates-section" aria-labelledby="candidates-heading">
+        <div class="section-header">
+            <div>
+                <h2 id="candidates-heading">Candidates</h2>
+                <p>Review who’s on the ballot before you sign in to vote.</p>
+            </div>
+            {% if not logged_in %}
+                <a class="btn btn-sm" href="{{ url_for('verify_vote') }}">Verify a receipt</a>
+            {% endif %}
+        </div>
+
+        {% if candidates %}
+            <div class="candidate-grid">
+                {% for c in candidates %}
+                <article class="candidate-card">
+                    <div class="candidate-top">
+                        <div class="candidate-avatar" aria-hidden="true">{{ c.name[:1] | upper }}</div>
+                        <div>
+                            <h3>{{ c.name }}</h3>
+                            <p class="party">{{ c.party }}</p>
+                        </div>
+                    </div>
+                    {% if c.bio %}
+                        <p class="bio">{{ c.bio }}</p>
+                    {% else %}
+                        <p class="bio muted">No bio provided.</p>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No candidates yet</h3>
+                <p>Candidates will appear here once an administrator adds them.</p>
             </div>
         {% endif %}
-        <a class="btn btn-primary" href="{{ url_for('login') if not logged_in else url_for('vote') }}">
-            {{ 'Cast Your Vote' if not logged_in else 'Go to Ballot' }}
-        </a>
-    </section>
-
-    <section class="stats">
-        <div class="stat-card">
-            <h3 id="stat-votes">{{ total_votes }}</h3>
-            <p>Total Votes Cast</p>
-        </div>
-        <div class="stat-card">
-            <h3 id="stat-blocks">{{ block_count }}</h3>
-            <p>Blocks Mined</p>
-        </div>
-        <div class="stat-card">
-            <h3>{{ 'Valid' if chain_valid else 'Invalid' }}</h3>
-            <p>Chain Integrity</p>
-        </div>
-    </section>
-
-    <section class="candidates">
-        <h2>Candidates</h2>
-        <div class="candidate-grid">
-            {% for c in candidates %}
-            <div class="candidate-card">
-                <h3>{{ c.name }}</h3>
-                <p class="party">{{ c.party }}</p>
-                {% if c.bio %}
-                    <p class="bio">{{ c.bio }}</p>
-                {% endif %}
-            </div>
-            {% endfor %}
-        </div>
     </section>
 {% endblock %}
 
 {% block scripts %}
 <script>
-setInterval(() => {
-    fetch("/api/results")
+  // Light polling for public stats (home page only)
+  (function () {
+    const votesEl = document.getElementById('stat-votes');
+    const blocksEl = document.getElementById('stat-blocks');
+    if (!votesEl || !blocksEl) return;
+    setInterval(() => {
+      fetch('/api/results')
         .then(r => r.json())
         .then(data => {
-            document.getElementById("stat-votes").textContent = data.total_votes;
-            document.getElementById("stat-blocks").textContent = data.block_count;
+          if (typeof data.total_votes === 'number') votesEl.textContent = data.total_votes;
+          if (typeof data.block_count === 'number') blocksEl.textContent = data.block_count;
         })
         .catch(() => {});
-}, 10000);
+    }, 10000);
+  })();
 </script>
 {% endblock %}

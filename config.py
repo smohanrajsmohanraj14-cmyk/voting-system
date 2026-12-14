@@ -7,6 +7,9 @@ import os
 
 class Config:
     # Flask
+    SESSION_COOKIE_SECURE = os.environ.get(
+    "SESSION_COOKIE_SECURE", "true"
+).lower() == "true"
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production")
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
@@ -14,12 +17,12 @@ class Config:
     PERMANENT_SESSION_LIFETIME = int(os.environ.get("SESSION_LIFETIME", 1800))  # 30 min
 
     # MySQL Database
-    MYSQL_HOST = os.environ.get("MYSQL_HOST", "localhost")
-    MYSQL_PORT = int(os.environ.get("MYSQL_PORT", 3306))
-    MYSQL_USER = os.environ.get("MYSQL_USER", "root")
-    MYSQL_PASSWORD = os.environ.get("MYSQL_PASSWORD", "")
-    MYSQL_DATABASE = os.environ.get("MYSQL_DATABASE", "blockchain_voting")
-    MYSQL_SSL_CA = os.environ.get("MYSQL_SSL_CA")
+    MYSQL_HOST = os.environ.get("MYSQL_HOST", "YOUR_AIVEN_HOST")
+    MYSQL_PORT = int(os.environ.get("MYSQL_PORT", "YOUR_PORT"))
+    MYSQL_USER = os.environ.get("MYSQL_USER", "avnadmin")
+    MYSQL_PASSWORD = os.environ.get("MYSQL_PASSWORD", "YOUR_PASSWORD")
+    MYSQL_DATABASE = os.environ.get("MYSQL_DATABASE", "defaultdb")
+    MYSQL_SSL_CA = os.environ.get("MYSQL_SSL_CA", "ca.pem")
 
     # Blockchain
     MINING_DIFFICULTY = int(os.environ.get("MINING_DIFFICULTY", 3))
@@ -50,4 +53,4 @@ class Config:
     MIN_PASSWORD_LENGTH = 8
 
     # Debug mode
-    DEBUG = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
+    DEBUG = os.environ.get("FLASK_DEBUG", "false").lower() == "true"

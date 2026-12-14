@@ -1,28 +1,57 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Results — ChainVote{% endblock %}
 {% block content %}
-    <h1>Live Results</h1>
-    <p class="subtitle">
-        {{ total_votes }} total votes across {{ block_count }} blocks —
-        chain integrity: {{ 'Valid' if chain_valid else 'Invalid' }}
-    </p>
-
-    <div class="export-links">
-        <a class="btn btn-sm" href="{{ url_for('export_results', fmt='csv') }}">Export CSV</a>
-        <a class="btn btn-sm" href="{{ url_for('export_results', fmt='json') }}">Export JSON</a>
+    <div class="page-header">
+        <p class="hero-eyebrow">Live tally</p>
+        <h1>Election results</h1>
+        <p class="subtitle" id="results-subtitle">
+            {{ total_votes }} vote{{ '' if total_votes == 1 else 's' }} recorded across {{ block_count }} block{{ '' if block_count == 1 else 's' }}.
+            Chain integrity: <strong>{{ 'Valid' if chain_valid else 'Check needed' }}</strong>.
+        </p>
     </div>
 
-    <div class="results-list" id="results-list">
+    <div class="results-summary" aria-label="Results summary">
+        <div class="results-summary-item"><span>Total votes</span> <strong id="summary-total">{{ total_votes }}</strong></div>
+        <div class="results-summary-divider" aria-hidden="true"></div>
+        <div class="results-summary-item"><span>Blocks</span> <strong id="summary-blocks">{{ block_count }}</strong></div>
+        <div class="results-summary-divider" aria-hidden="true"></div>
+        <div class="results-summary-item"><span>Integrity</span> <strong id="summary-integrity">{{ 'Valid' if chain_valid else 'Check needed' }}</strong></div>
+        <div class="results-summary-divider" aria-hidden="true"></div>
+        <div class="results-summary-item"><span>Method</span> <strong>{{ voting_type|capitalize }}</strong></div>
+    </div>
+
+    <div class="admin-toolbar">
+        <div>
+            <h2 style="margin:0;">Vote breakdown</h2>
+            <p class="muted" style="margin:0.25rem 0 0; font-size:0.88rem;">Updates automatically every 5 seconds.</p>
+        </div>
+        <div class="export-links">
+            <a class="btn btn-sm" href="{{ url_for('export_results', fmt='csv') }}">Export CSV</a>
+            <a class="btn btn-sm" href="{{ url_for('export_results', fmt='json') }}">Export JSON</a>
+        </div>
+    </div>
+
+    <div class="results-list" id="results-list" aria-label="Results by candidate">
         {% for r in results %}
-        <div class="result-row" data-candidate="{{ r.id }}">
+        <div class="result-row {% if loop.first and r.votes > 0 %}is-leader{% endif %}" data-candidate="{{ r.id }}">
             <div class="result-header">
-                <strong>{{ r.name }}</strong>
-                <span class="vote-count">{{ r.votes }} votes ({{ r.percentage }}%)</span>
+                <div class="result-candidate">
+                    <span class="result-name"><span class="result-rank">#{{ loop.index }}</span>{{ r.name }}</span>
+                    <span class="result-party">{{ r.party }}</span>
+                </div>
+                <div class="result-stats">
+                    <span class="result-count"><span class="count-num">{{ r.votes }}</span> vote{{ '' if r.votes == 1 else 's' }}</span>
+                    <span class="result-percent">{{ r.percentage }}%</span>
+                </div>
             </div>
-            <div class="progress-bar">
+            <div class="progress-bar" role="meter" aria-valuenow="{{ r.percentage }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ r.name }} vote share">
                 <div class="progress-fill" style="width: {{ r.percentage }}%;"></div>
             </div>
-            <small>{{ r.party }}</small>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No results yet</h3>
+            <p>Results will appear here once candidates are available and votes are cast.</p>
         </div>
         {% endfor %}
     </div>
@@ -30,23 +59,39 @@
 
 {% block scripts %}
 <script>
-setInterval(() => {
-    fetch("/api/results")
+  (function () {
+    const list = document.getElementById('results-list');
+    if (!list) return;
+    setInterval(() => {
+      fetch('/api/results')
         .then(r => r.json())
         .then(data => {
-            data.results.forEach(r => {
-                const row = document.querySelector(`[data-candidate="${r.id}"]`);
-                if (row) {
-                    row.querySelector(".vote-count").textContent =
-                        `${r.votes} votes (${r.percentage}%)`;
-                    row.querySelector(".progress-fill").style.width = r.percentage + "%";
-                }
-            });
-            document.querySelector(".subtitle").innerHTML =
-                `${data.total_votes} total votes across ${data.block_count} blocks — ` +
-                `chain integrity: ${data.chain_valid ? 'Valid' : 'Invalid'}`;
+          (data.results || []).forEach((r, idx) => {
+            const row = document.querySelector('[data-candidate="' + r.id + '"]');
+            if (!row) return;
+            const countNum = row.querySelector('.count-num');
+            const percent = row.querySelector('.result-percent');
+            const bar = row.querySelector('.progress-fill');
+            const meter = row.querySelector('.progress-bar');
+            const rank = row.querySelector('.result-rank');
+            if (countNum) countNum.textContent = r.votes;
+            if (percent) percent.textContent = r.percentage + '%';
+            if (bar) bar.style.width = r.percentage + '%';
+            if (meter) meter.setAttribute('aria-valuenow', r.percentage);
+            if (rank) rank.textContent = '#' + (idx + 1);
+            row.classList.toggle('is-leader', idx === 0 && r.votes > 0);
+          });
+          const sub = document.getElementById('results-subtitle');
+          if (sub) sub.innerHTML = data.total_votes + ' vote' + (data.total_votes === 1 ? '' : 's') + ' recorded across ' + data.block_count + ' block' + (data.block_count === 1 ? '' : 's') + '. Chain integrity: <strong>' + (data.chain_valid ? 'Valid' : 'Check needed') + '</strong>.';
+          const t = document.getElementById('summary-total');
+          const b = document.getElementById('summary-blocks');
+          const i = document.getElementById('summary-integrity');
+          if (t) t.textContent = data.total_votes;
+          if (b) b.textContent = data.block_count;
+          if (i) i.textContent = data.chain_valid ? 'Valid' : 'Check needed';
         })
         .catch(() => {});
-}, 5000);
+    }, 5000);
+  })();
 </script>
 {% endblock %}

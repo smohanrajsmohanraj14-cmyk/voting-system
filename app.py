@@ -205,7 +205,17 @@ def server_error(e):
 # --- Public routes --------------------------------------------------------
 @app.route("/")
 def index():
-    return redirect(url_for("login"))
+    election = db.get_active_election()
+    return render_template(
+        "index.html",
+        election=election,
+        election_active=is_election_active(),
+        logged_in="voter_id" in session,
+        total_votes=blockchain.total_votes(),
+        block_count=db.count_blocks(),
+        chain_valid=blockchain.is_chain_valid(),
+        candidates=db.get_candidates(),
+    )
 
 
 

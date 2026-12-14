@@ -1,26 +1,41 @@
-{% extends "base.html" %}
-{% block title %}Blockchain Explorer — ChainVote{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}Blockchain explorer — ChainVote{% endblock %}
 {% block content %}
-    <h1>Blockchain Explorer</h1>
-    <p class="subtitle">
-        {{ blocks|length }} blocks —
-        chain integrity: {{ 'Valid' if chain_valid else 'Invalid' }}
-    </p>
+    <div class="page-header">
+        <p class="hero-eyebrow">Transparency</p>
+        <h1>Blockchain explorer</h1>
+        <p class="subtitle">
+            {{ blocks|length }} block{{ '' if blocks|length == 1 else 's' }} on the ledger.
+            Chain integrity: <strong>{{ 'Valid' if chain_valid else 'Check needed' }}</strong>.
+        </p>
+    </div>
 
-    <div class="chain-list">
+    <div class="chain-list" aria-label="Blocks">
         {% for block in blocks|reverse %}
         <a href="{{ url_for('block_detail', block_index=block.index) }}" class="chain-block">
-            <div class="block-header">
-                <span class="block-index">#{{ block.index }}</span>
-                <span class="block-votes">{{ block.votes|length }} vote(s)</span>
+            <div class="block-top">
+                <span class="block-index">Block #{{ block.index }}</span>
+                <div class="block-meta">
+                    <span class="block-votes">{{ block.votes|length }} vote{{ '' if block.votes|length == 1 else 's' }}</span>
+                    <span class="badge {{ 'badge-neutral' if block.index == 0 else 'badge-info' }}">{{ 'Genesis' if block.index == 0 else 'Mined' }}</span>
+                </div>
             </div>
-            <div class="block-hash">
-                <small>Hash: {{ block.hash[:24] }}...</small>
-            </div>
-            <div class="block-hash">
-                <small>Prev: {{ block.previous_hash[:24] }}...</small>
+            <div class="block-hashes">
+                <div class="block-hash-row">
+                    <span class="label">Hash</span>
+                    <code title="{{ block.hash }}">{{ block.hash }}</code>
+                </div>
+                <div class="block-hash-row">
+                    <span class="label">Prev</span>
+                    <code title="{{ block.previous_hash }}">{{ block.previous_hash }}</code>
+                </div>
             </div>
         </a>
+        {% else %}
+        <div class="empty-state">
+            <h3>No blocks yet</h3>
+            <p>The ledger will appear here once the system is initialized.</p>
+        </div>
         {% endfor %}
     </div>
 {% endblock %}

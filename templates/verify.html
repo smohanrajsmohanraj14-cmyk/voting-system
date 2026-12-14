@@ -1,39 +1,57 @@
-{% extends "base.html" %}
-{% block title %}Verify Vote — ChainVote{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}Verify a vote — ChainVote{% endblock %}
 {% block container_class %} narrow{% endblock %}
 {% block content %}
-    <div class="card">
-        <h1>Verify Your Vote</h1>
-        <p>Enter your receipt code to verify that your vote was recorded on the blockchain.</p>
+    <div class="card auth-card">
+        <div class="auth-header">
+            <p class="hero-eyebrow">Verification</p>
+            <h1>Verify your vote</h1>
+            <p>Enter the receipt code you received after voting. We’ll confirm whether it was recorded on the blockchain.</p>
+        </div>
 
-        <form method="POST" action="{{ url_for('verify_vote') }}">
+        <form method="POST" action="{{ url_for('verify_vote') }}" novalidate>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-            <label for="receipt_code">Receipt Code</label>
-            <input type="text" id="receipt_code" name="receipt_code" required
-                   placeholder="e.g. ABC123xyz789" maxlength="20" autofocus
-                   style="text-transform: uppercase;">
-            <button type="submit" class="btn btn-primary">Verify</button>
+            <div class="form-group">
+                <label for="receipt_code">Receipt code</label>
+                <input type="text" id="receipt_code" name="receipt_code" required
+                       placeholder="e.g. A1B2C3D4E5F6" maxlength="20" autofocus
+                       style="text-transform: uppercase; letter-spacing: 0.04em; font-family: 'SF Mono', Consolas, Menlo, monospace;"
+                       autocomplete="off" spellcheck="false">
+                <span class="field-hint">The code shown on your receipt after you submitted your ballot.</span>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">Verify receipt</button>
+            </div>
         </form>
 
         {% if error %}
-            <div class="verify-error">{{ error }}</div>
+            <div class="verify-error" role="alert">
+                <strong>Could not verify.</strong> {{ error }}
+            </div>
         {% endif %}
 
         {% if receipt %}
-        <div class="verify-result">
-            <div class="verify-status success">Vote Verified</div>
+        <div class="verify-result" aria-live="polite">
+            <div class="verify-status success">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Vote verified on the blockchain
+            </div>
             <div class="receipt-info">
                 <div class="receipt-field">
                     <label>Candidate</label>
-                    <span>{{ candidate.name }} ({{ candidate.party }})</span>
+                    <span>{{ candidate.name }} <span class="muted">({{ candidate.party }})</span></span>
                 </div>
                 <div class="receipt-field">
-                    <label>Block Number</label>
+                    <label>Block number</label>
                     <span>#{{ receipt.block_index }}</span>
                 </div>
                 <div class="receipt-field">
-                    <label>Recorded At</label>
+                    <label>Recorded at</label>
                     <span>{{ receipt.created_at }}</span>
+                </div>
+                <div class="receipt-field">
+                    <label>Receipt code</label>
+                    <code class="receipt-code" title="Click to copy">{{ receipt.receipt_code }}</code>
                 </div>
             </div>
         </div>

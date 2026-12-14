@@ -1,22 +1,36 @@
-{% extends "base.html" %}
-{% block title %}Login — ChainVote{% endblock %}
-{% block nav_links %}{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}Log in — ChainVote{% endblock %}
 {% block container_class %} narrow{% endblock %}
 {% block content %}
-    <div class="card">
-        <h1>Voter Login</h1>
-        <form method="POST" action="{{ url_for('login') }}">
+    <div class="card auth-card">
+        <div class="auth-header">
+            <p class="hero-eyebrow">Voter access</p>
+            <h1>Log in to vote</h1>
+            <p>Sign in with your voter ID to access your ballot. Your vote is recorded securely on the blockchain.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" novalidate>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-            <label for="voter_id">Voter ID</label>
-            <input type="text" id="voter_id" name="voter_id" required autofocus maxlength="50">
 
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
+            <div class="form-group">
+                <label for="voter_id">Voter ID</label>
+                <input type="text" id="voter_id" name="voter_id" required autofocus maxlength="50" autocomplete="username" placeholder="Enter your voter ID">
+            </div>
 
-            <button type="submit" class="btn btn-primary">Log In</button>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">Log in</button>
+            </div>
         </form>
+
         {% if registration_open %}
-            <p class="hint" style="margin-top:1rem">Don't have an account? <a href="{{ url_for('register') }}">Register here</a></p>
+            <p class="auth-alt">Don't have an account? <a href="{{ url_for('register') }}">Create one</a></p>
+        {% else %}
+            <p class="auth-alt">Need to check a vote? <a href="{{ url_for('verify_vote') }}">Verify a receipt</a></p>
         {% endif %}
     </div>
 {% endblock %}

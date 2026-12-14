@@ -1,34 +1,49 @@
-{% extends "base.html" %}
-{% block title %}Vote Receipt — ChainVote{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}Vote receipt — ChainVote{% endblock %}
 {% block content %}
     <div class="card receipt-card">
-        <h1>Vote Receipt</h1>
-        <p>Your vote has been recorded on the blockchain. Keep your receipt code to verify your vote later.</p>
+        <div class="receipt-header">
+            <div class="receipt-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            </div>
+            <p class="hero-eyebrow" style="justify-content:center;">Receipt</p>
+            <h1>Your vote was recorded</h1>
+            <p>Keep your receipt code safe. It lets you confirm your vote was included on the blockchain without revealing your identity.</p>
+        </div>
 
         {% if receipt %}
-        <div class="receipt-info">
+        <div class="receipt-info" aria-label="Receipt details">
             <div class="receipt-field">
-                <label>Receipt Code</label>
-                <code class="receipt-code">{{ receipt.receipt_code }}</code>
+                <label>Receipt code</label>
+                <code class="receipt-code" title="Click to copy">{{ receipt.receipt_code }}</code>
             </div>
             {% if candidate %}
             <div class="receipt-field">
-                <label>Vote Recorded For</label>
-                <span>{{ candidate.name }} ({{ candidate.party }})</span>
+                <label>Recorded for</label>
+                <span>{{ candidate.name }} <span class="muted">({{ candidate.party }})</span></span>
             </div>
             {% endif %}
             <div class="receipt-field">
-                <label>Block Number</label>
+                <label>Block number</label>
                 <span>#{{ receipt.block_index }}</span>
             </div>
+            <div class="receipt-field">
+                <label>Recorded at</label>
+                <span>{{ receipt.created_at }}</span>
+            </div>
         </div>
-        <p class="hint">Save this code. You can use it at the Verify page to confirm your vote was recorded.</p>
+
+        <p class="receipt-note"><strong>Tip:</strong> Click the receipt code to copy it. You can verify it anytime on the <a href="{{ url_for('verify_vote') }}">Verify Vote</a> page.</p>
         {% else %}
-        <p>No receipt found. You may not have voted yet.</p>
+        <div class="empty-state">
+            <h3>No receipt found</h3>
+            <p>We couldn't find a receipt for your account. You may not have cast a vote yet.</p>
+            <a class="btn btn-primary" href="{{ url_for('vote') }}">Go to ballot</a>
+        </div>
         {% endif %}
 
         <div class="receipt-actions">
-            <a class="btn btn-primary" href="{{ url_for('results') }}">View Results</a>
+            <a class="btn btn-primary" href="{{ url_for('verify_vote') }}">Verify a receipt</a>
             <a class="btn" href="{{ url_for('index') }}">Home</a>
         </div>
     </div>

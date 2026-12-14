@@ -1,23 +1,35 @@
-{% extends "base.html" %}
-{% block title %}Admin Login — ChainVote{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}Admin login — ChainVote{% endblock %}
 {% block container_class %} narrow{% endblock %}
 {% block content %}
-    <div class="card admin-login-card">
-        <div class="admin-login-header">
-            <h1>Admin Login</h1>
-            <span class="badge badge-warning">Admin Access Only</span>
+    <div class="card auth-card">
+        <div class="auth-header">
+            <div class="admin-login-badge">
+                <span class="badge badge-warning">Restricted area</span>
+            </div>
+            <p class="hero-eyebrow">Administration</p>
+            <h1>Admin sign in</h1>
+            <p>Sign in with an administrator account to manage elections, voters, and audit logs.</p>
         </div>
-        <form method="POST" action="{{ url_for('admin_login') }}">
+
+        <form method="POST" action="{{ url_for('admin_login') }}" novalidate>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-            <label for="voter_id">Admin ID</label>
-            <input type="text" id="voter_id" name="voter_id" required autofocus maxlength="50">
-
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required>
-
-            <button type="submit" class="btn btn-primary">Admin Log In</button>
+            <div class="form-group">
+                <label for="voter_id">Admin ID</label>
+                <input type="text" id="voter_id" name="voter_id" required autofocus maxlength="50" autocomplete="username" placeholder="Admin ID">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Password">
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">Sign in as admin</button>
+            </div>
         </form>
-        <p class="hint">Demo admin: admin / adminpass</p>
-        <p class="hint"><a href="{{ url_for('login') }}">&larr; Back to User Login</a></p>
+
+        <div class="auth-meta">
+            <strong>Demo account:</strong> <code>admin</code> / <code>adminpass</code>
+        </div>
+        <p class="auth-alt"><a href="{{ url_for('login') }}">← Back to voter login</a></p>
     </div>
 {% endblock %}

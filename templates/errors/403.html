@@ -1,9 +1,13 @@
-{% extends "base.html" %}
-{% block title %}Access Denied — ChainVote{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}Access denied — ChainVote{% endblock %}
 {% block content %}
 <div class="error-page">
-    <h1>403</h1>
-    <p>You do not have permission to access this page.</p>
-    <a class="btn btn-primary" href="{{ url_for('index') }}">Go Home</a>
+    <div class="error-code">403</div>
+    <h1>Access denied</h1>
+    <p>You don’t have permission to view this page. If you think this is a mistake, sign in with the correct account.</p>
+    <div class="error-actions">
+        <a class="btn btn-primary" href="{{ url_for('index') }}">Go to home</a>
+        <a class="btn" href="{{ url_for('login') }}">Log in</a>
+    </div>
 </div>
 {% endblock %}

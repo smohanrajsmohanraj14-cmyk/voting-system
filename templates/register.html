@@ -1,25 +1,42 @@
-{% extends "base.html" %}
-{% block title %}Register — ChainVote{% endblock %}
+﻿{% extends "base.html" %}
+{% block title %}Create account — ChainVote{% endblock %}
 {% block container_class %} narrow{% endblock %}
 {% block content %}
-    <div class="card">
-        <h1>Create Account</h1>
-        <form method="POST" action="{{ url_for('register') }}">
+    <div class="card auth-card">
+        <div class="auth-header">
+            <p class="hero-eyebrow">Registration</p>
+            <h1>Create your voter account</h1>
+            <p>Register to participate in the election. Your account lets you cast one secure, verifiable vote.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" novalidate>
             <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-            <label for="voter_id">Voter ID</label>
-            <input type="text" id="voter_id" name="voter_id" required autofocus
-                   minlength="3" maxlength="50" pattern="[a-zA-Z0-9]+"
-                   title="Letters and numbers only, 3-50 characters">
 
-            <label for="password">Password</label>
-            <input type="password" id="password" name="password" required
-                   minlength="{{ config.MIN_PASSWORD_LENGTH }}">
+            <div class="form-group">
+                <label for="voter_id">Voter ID</label>
+                <input type="text" id="voter_id" name="voter_id" required autofocus
+                       minlength="3" maxlength="50" pattern="[a-zA-Z0-9]+"
+                       autocomplete="username" placeholder="Choose a voter ID">
+                <span class="field-hint">3–50 characters. Letters and numbers only.</span>
+            </div>
 
-            <label for="confirm_password">Confirm Password</label>
-            <input type="password" id="confirm_password" name="confirm_password" required>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required
+                       minlength="{{ config.MIN_PASSWORD_LENGTH }}" autocomplete="new-password" placeholder="Create a password">
+                <span class="field-hint">At least {{ config.MIN_PASSWORD_LENGTH }} characters.</span>
+            </div>
 
-            <button type="submit" class="btn btn-primary">Register</button>
+            <div class="form-group">
+                <label for="confirm_password">Confirm password</label>
+                <input type="password" id="confirm_password" name="confirm_password" required autocomplete="new-password" placeholder="Re-enter your password">
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block">Create account</button>
+            </div>
         </form>
-        <p class="hint">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+
+        <p class="auth-alt">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
     </div>
 {% endblock %}
