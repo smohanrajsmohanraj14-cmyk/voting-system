@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Blockchain Voting System{% endblock %}
+{% block content %}
+    <section class="hero">
+        <h1>Secure, Transparent, Immutable Voting</h1>
+        <p>Every vote is recorded as a transaction on a tamper-evident blockchain.</p>
+        {% if election %}
+            <div class="election-banner">
+                <strong>{{ election.title }}</strong>
+                {% if election.description %}
+                    <p>{{ election.description }}</p>
+                {% endif %}
+                {% if not election_active %}
+                    <span class="badge badge-warning">Voting Inactive</span>
+                {% else %}
+                    <span class="badge badge-success">Voting Active</span>
+                {% endif %}
+            </div>
+        {% endif %}
+        <a class="btn btn-primary" href="{{ url_for('login') if not logged_in else url_for('vote') }}">
+            {{ 'Cast Your Vote' if not logged_in else 'Go to Ballot' }}
+        </a>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <h3 id="stat-votes">{{ total_votes }}</h3>
+            <p>Total Votes Cast</p>
+        </div>
+        <div class="stat-card">
+            <h3 id="stat-blocks">{{ block_count }}</h3>
+            <p>Blocks Mined</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ 'Valid' if chain_valid else 'Invalid' }}</h3>
+            <p>Chain Integrity</p>
+        </div>
+    </section>
+
+    <section class="candidates">
+        <h2>Candidates</h2>
+        <div class="candidate-grid">
+            {% for c in candidates %}
+            <div class="candidate-card">
+                <h3>{{ c.name }}</h3>
+                <p class="party">{{ c.party }}</p>
+                {% if c.bio %}
+                    <p class="bio">{{ c.bio }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+setInterval(() => {
+    fetch("/api/results")
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById("stat-votes").textContent = data.total_votes;
+            document.getElementById("stat-blocks").textContent = data.block_count;
+        })
+        .catch(() => {});
+}, 10000);
+</script>
+{% endblock %}

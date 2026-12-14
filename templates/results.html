@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Results — ChainVote{% endblock %}
+{% block content %}
+    <h1>Live Results</h1>
+    <p class="subtitle">
+        {{ total_votes }} total votes across {{ block_count }} blocks —
+        chain integrity: {{ 'Valid' if chain_valid else 'Invalid' }}
+    </p>
+
+    <div class="export-links">
+        <a class="btn btn-sm" href="{{ url_for('export_results', fmt='csv') }}">Export CSV</a>
+        <a class="btn btn-sm" href="{{ url_for('export_results', fmt='json') }}">Export JSON</a>
+    </div>
+
+    <div class="results-list" id="results-list">
+        {% for r in results %}
+        <div class="result-row" data-candidate="{{ r.id }}">
+            <div class="result-header">
+                <strong>{{ r.name }}</strong>
+                <span class="vote-count">{{ r.votes }} votes ({{ r.percentage }}%)</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ r.percentage }}%;"></div>
+            </div>
+            <small>{{ r.party }}</small>
+        </div>
+        {% endfor %}
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+setInterval(() => {
+    fetch("/api/results")
+        .then(r => r.json())
+        .then(data => {
+            data.results.forEach(r => {
+                const row = document.querySelector(`[data-candidate="${r.id}"]`);
+                if (row) {
+                    row.querySelector(".vote-count").textContent =
+                        `${r.votes} votes (${r.percentage}%)`;
+                    row.querySelector(".progress-fill").style.width = r.percentage + "%";
+                }
+            });
+            document.querySelector(".subtitle").innerHTML =
+                `${data.total_votes} total votes across ${data.block_count} blocks — ` +
+                `chain integrity: ${data.chain_valid ? 'Valid' : 'Invalid'}`;
+        })
+        .catch(() => {});
+}, 5000);
+</script>
+{% endblock %}

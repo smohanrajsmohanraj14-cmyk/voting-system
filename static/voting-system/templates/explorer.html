@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Blockchain Explorer — ChainVote{% endblock %}
+{% block content %}
+    <h1>Blockchain Explorer</h1>
+    <p class="subtitle">
+        {{ blocks|length }} blocks —
+        chain integrity: {{ 'Valid' if chain_valid else 'Invalid' }}
+    </p>
+
+    <div class="chain-list">
+        {% for block in blocks|reverse %}
+        <a href="{{ url_for('block_detail', block_index=block.index) }}" class="chain-block">
+            <div class="block-header">
+                <span class="block-index">#{{ block.index }}</span>
+                <span class="block-votes">{{ block.votes|length }} vote(s)</span>
+            </div>
+            <div class="block-hash">
+                <small>Hash: {{ block.hash[:24] }}...</small>
+            </div>
+            <div class="block-hash">
+                <small>Prev: {{ block.previous_hash[:24] }}...</small>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+{% endblock %}

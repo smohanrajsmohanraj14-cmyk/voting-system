@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Vote Receipt — ChainVote{% endblock %}
+{% block content %}
+    <div class="card receipt-card">
+        <h1>Vote Receipt</h1>
+        <p>Your vote has been recorded on the blockchain. Keep your receipt code to verify your vote later.</p>
+
+        {% if receipt %}
+        <div class="receipt-info">
+            <div class="receipt-field">
+                <label>Receipt Code</label>
+                <code class="receipt-code">{{ receipt.receipt_code }}</code>
+            </div>
+            {% if candidate %}
+            <div class="receipt-field">
+                <label>Vote Recorded For</label>
+                <span>{{ candidate.name }} ({{ candidate.party }})</span>
+            </div>
+            {% endif %}
+            <div class="receipt-field">
+                <label>Block Number</label>
+                <span>#{{ receipt.block_index }}</span>
+            </div>
+        </div>
+        <p class="hint">Save this code. You can use it at the Verify page to confirm your vote was recorded.</p>
+        {% else %}
+        <p>No receipt found. You may not have voted yet.</p>
+        {% endif %}
+
+        <div class="receipt-actions">
+            <a class="btn btn-primary" href="{{ url_for('results') }}">View Results</a>
+            <a class="btn" href="{{ url_for('index') }}">Home</a>
+        </div>
+    </div>
+{% endblock %}

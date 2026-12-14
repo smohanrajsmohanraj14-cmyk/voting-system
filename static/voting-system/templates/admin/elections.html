@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Manage Elections — ChainVote Admin{% endblock %}
+{% block content %}
+    <h1>Manage Elections</h1>
+
+    <div class="card">
+        <h2>Create New Election</h2>
+        <form method="POST" action="{{ url_for('admin_elections') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" required maxlength="200">
+
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+
+            <label for="voting_type">Voting Type</label>
+            <select id="voting_type" name="voting_type">
+                <option value="plurality">Plurality (Pick One)</option>
+                <option value="ranked">Ranked Choice</option>
+                <option value="weighted">Weighted</option>
+            </select>
+
+            <label for="start_time">Start Time (optional)</label>
+            <input type="datetime-local" id="start_time" name="start_time">
+
+            <label for="end_time">End Time (optional)</label>
+            <input type="datetime-local" id="end_time" name="end_time">
+
+            <button type="submit" class="btn btn-primary">Create Election</button>
+        </form>
+    </div>
+
+    <h2>Existing Elections</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Type</th>
+                <th>Active</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in elections %}
+            <tr>
+                <td>{{ e.election_id }}</td>
+                <td>{{ e.title }}</td>
+                <td>{{ e.voting_type }}</td>
+                <td>{{ 'Yes' if e.is_active else 'No' }}</td>
+                <td>{{ e.start_time or 'None' }}</td>
+                <td>{{ e.end_time or 'None' }}</td>
+                <td>
+                    <a href="{{ url_for('admin_edit_election', eid=e.election_id) }}" class="btn btn-sm">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a class="btn" href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+{% endblock %}

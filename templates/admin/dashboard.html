@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — ChainVote{% endblock %}
+{% block content %}
+    <h1>Admin Dashboard</h1>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>{{ stats.total_voters }}</h3>
+            <p>Total Voters</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.active_voters }}</h3>
+            <p>Active Voters</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.total_candidates }}</h3>
+            <p>Candidates</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.total_votes }}</h3>
+            <p>Votes Cast</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.total_blocks }}</h3>
+            <p>Blocks</p>
+        </div>
+        <div class="stat-card">
+            <h3>{{ stats.total_audit_entries }}</h3>
+            <p>Audit Entries</p>
+        </div>
+    </div>
+
+    <div class="admin-nav">
+        <a class="btn btn-primary" href="{{ url_for('admin_users') }}">Manage Users</a>
+        <a class="btn btn-primary" href="{{ url_for('admin_candidates') }}">Manage Candidates</a>
+        <a class="btn btn-primary" href="{{ url_for('admin_elections') }}">Manage Elections</a>
+        <a class="btn btn-primary" href="{{ url_for('admin_audit') }}">Audit Log</a>
+        <a class="btn" href="{{ url_for('view_chain') }}">Raw Chain (JSON)</a>
+    </div>
+
+    {% if election %}
+    <div class="card">
+        <h2>Active Election</h2>
+        <p><strong>{{ election.title }}</strong></p>
+        <p>{{ election.description or 'No description' }}</p>
+        <p>Type: {{ election.voting_type }} | Active: {{ election.is_active }}</p>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <h2>Recent Activity</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td>{{ log.created_at }}</td>
+                    <td>{{ log.voter_id or '-' }}</td>
+                    <td>{{ log.action }}</td>
+                    <td>{{ log.details or '-' }}</td>
+                    <td>{{ log.ip_address or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

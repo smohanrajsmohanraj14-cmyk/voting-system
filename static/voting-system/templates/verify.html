@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Verify Vote — ChainVote{% endblock %}
+{% block container_class %} narrow{% endblock %}
+{% block content %}
+    <div class="card">
+        <h1>Verify Your Vote</h1>
+        <p>Enter your receipt code to verify that your vote was recorded on the blockchain.</p>
+
+        <form method="POST" action="{{ url_for('verify_vote') }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <label for="receipt_code">Receipt Code</label>
+            <input type="text" id="receipt_code" name="receipt_code" required
+                   placeholder="e.g. ABC123xyz789" maxlength="20" autofocus
+                   style="text-transform: uppercase;">
+            <button type="submit" class="btn btn-primary">Verify</button>
+        </form>
+
+        {% if error %}
+            <div class="verify-error">{{ error }}</div>
+        {% endif %}
+
+        {% if receipt %}
+        <div class="verify-result">
+            <div class="verify-status success">Vote Verified</div>
+            <div class="receipt-info">
+                <div class="receipt-field">
+                    <label>Candidate</label>
+                    <span>{{ candidate.name }} ({{ candidate.party }})</span>
+                </div>
+                <div class="receipt-field">
+                    <label>Block Number</label>
+                    <span>#{{ receipt.block_index }}</span>
+                </div>
+                <div class="receipt-field">
+                    <label>Recorded At</label>
+                    <span>{{ receipt.created_at }}</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Audit Log — ChainVote Admin{% endblock %}
+{% block content %}
+    <h1>Audit Log</h1>
+    <p class="subtitle">Showing {{ logs|length }} of {{ total }} entries</p>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Details</th>
+                <th>IP Address</th>
+                <th>User Agent</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.created_at }}</td>
+                <td>{{ log.voter_id or '-' }}</td>
+                <td><span class="badge">{{ log.action }}</span></td>
+                <td>{{ log.details or '-' }}</td>
+                <td>{{ log.ip_address or '-' }}</td>
+                <td title="{{ log.user_agent or '' }}">{{ (log.user_agent or '-')[:50] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="pagination">
+        {% if page > 1 %}
+            <a class="btn btn-sm" href="{{ url_for('admin_audit', page=page-1) }}">Previous</a>
+        {% endif %}
+        <span>Page {{ page }} of {{ total_pages }}</span>
+        {% if page < total_pages %}
+            <a class="btn btn-sm" href="{{ url_for('admin_audit', page=page+1) }}">Next</a>
+        {% endif %}
+    </div>
+
+    <a class="btn" href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+{% endblock %}

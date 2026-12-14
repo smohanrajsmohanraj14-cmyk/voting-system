@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Block #{{ block.index }} — ChainVote{% endblock %}
+{% block content %}
+    <h1>Block #{{ block.index }}</h1>
+
+    <div class="card block-detail">
+        <div class="detail-row">
+            <label>Index</label>
+            <span>{{ block.index }}</span>
+        </div>
+        <div class="detail-row">
+            <label>Timestamp</label>
+            <span>{{ block.timestamp }}</span>
+        </div>
+        <div class="detail-row">
+            <label>Hash</label>
+            <code>{{ block.hash }}</code>
+        </div>
+        <div class="detail-row">
+            <label>Previous Hash</label>
+            <code>{{ block.previous_hash }}</code>
+        </div>
+        <div class="detail-row">
+            <label>Nonce</label>
+            <span>{{ block.nonce }}</span>
+        </div>
+
+        <h2>Votes in this Block</h2>
+        {% if block.votes %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Vote ID</th>
+                    <th>Voter</th>
+                    <th>Candidate</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in block.votes %}
+                <tr>
+                    <td><code>{{ v.vote_id[:12] }}...</code></td>
+                    <td>{{ v.voter_id }}</td>
+                    <td>{{ v.candidate_id }}</td>
+                    <td>{{ v.timestamp }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="muted">Genesis block — no votes.</p>
+        {% endif %}
+    </div>
+
+    <a class="btn" href="{{ url_for('explorer') }}">Back to Explorer</a>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Manage Candidates — ChainVote Admin{% endblock %}
+{% block content %}
+    <h1>Manage Candidates</h1>
+    <a class="btn btn-primary" href="{{ url_for('admin_add_candidate') }}">Add Candidate</a>
+
+    <div class="candidate-grid">
+        {% for c in candidates %}
+        <div class="candidate-card {% if not c.is_active %}inactive{% endif %}">
+            <h3>{{ c.name }}</h3>
+            <p>{{ c.party }}</p>
+            {% if c.bio %}
+                <p class="bio">{{ c.bio }}</p>
+            {% endif %}
+            <p>Status: {{ 'Active' if c.is_active else 'Inactive' }}</p>
+            <div class="card-actions">
+                <a href="{{ url_for('admin_edit_candidate', cid=c.candidate_id) }}" class="btn btn-sm">Edit</a>
+                <form method="POST" action="{{ url_for('admin_delete_candidate', cid=c.candidate_id) }}"
+                      style="display:inline" onsubmit="return confirm('Delete this candidate?')">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <a class="btn" href="{{ url_for('admin_dashboard') }}">Back to Dashboard</a>
+{% endblock %}
